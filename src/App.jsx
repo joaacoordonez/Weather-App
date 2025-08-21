@@ -1,39 +1,42 @@
-import { useEffect, useState } from 'react';
+import React, { useContext } from "react";
+import { ThemeContext } from "./Contexts/ThemeContext/ThemeContext.js";
+import {ThemeProvider } from "./Contexts/ThemeContext/ThemeProvider.jsx"
+import { UnitProvider } from "./Contexts/UnitContext/UnitProvider.jsx";
+import { WeatherProvider } from "./Contexts/WeatherContext/WeatherProvider.jsx";
+import ThemeSwitch from "./Components/ThemeSwitch/ThemeSwitch.jsx";
+import UnitSwitch from "./Components/UnitSwitch/UnitSwitch.jsx";
+import WeatherDisplay from "./Components/WeatherDisplay/WeatherDisplay.jsx";
 
-function App() {
-  const [weather, setWeather] = useState(null);
-  const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
+// Estilos simples para modo claro/oscuro
+const AppContent = () => {
+  const { theme } = useContext(ThemeContext);
 
-  useEffect(() => {
-    const fetchWeather = async () => {
-      const ciudad = 'Buenos Aires';
-      const url = `https://api.openweathermap.org/data/2.5/weather?q=${ciudad}&appid=${apiKey}&units=metric&lang=es`;
-
-      try {
-        const response = await fetch(url);
-        const data = await response.json();
-        setWeather(data);
-      } catch (error) {
-        console.error('Error al obtener el clima:', error);
-      }
-    };
-
-    fetchWeather();
-  }, [apiKey]);
+  const appStyle = {
+    background: theme === "light" ? "#f3f3f3" : "#222",
+    color: theme === "light" ? "#222" : "#f3f3f3",
+    minHeight: "100vh",
+    padding: "2rem"
+  };
 
   return (
-    <div>
-      <h1>Clima</h1>
-      {weather ? (
-        <div>
-          <p>Ciudad: {weather.name}</p>
-          <p>Temperatura: {weather.main.temp} °C</p>
-          <p>Descripción: {weather.weather[0].description}</p>
-        </div>
-      ) : (
-        <p>Cargando...</p>
-      )}
+    <div style={appStyle}>
+      <h1>Weather App</h1>
+      <ThemeSwitch />
+      <UnitSwitch />
+      <WeatherDisplay />
     </div>
+  );
+};
+
+function App() {
+  return (
+    <ThemeProvider>
+      <UnitProvider>
+        <WeatherProvider>
+          <AppContent />
+        </WeatherProvider>
+      </UnitProvider>
+    </ThemeProvider>
   );
 }
 
