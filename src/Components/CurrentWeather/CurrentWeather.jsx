@@ -1,22 +1,41 @@
-import React from "react";
-import "./CurrentWeather.css"; 
+import React, { useContext } from "react";
+import { WeatherContext } from "../../Contexts/WeatherContext/WeatherContext";
+import { UnitContext } from "../../Contexts/UnitContext/UnitContext";
 
-function CurrentWeather({ weatherData, unit }) {
-  if (!weatherData) return null;
+const WeatherCurrent = () => {
+  const { weatherData } = useContext(WeatherContext);
+  const { unit } = useContext(UnitContext);
+
+  if (!weatherData || weatherData.cod !== 200) return null;
+
+  const tempSymbol = unit === "C" ? "°C" : "°F";
+  const windUnit = unit === "C" ? "m/s" : "mph";
 
   return (
-    <div className="current-weather">
-      <h2>{weatherData.name || "Ciudad"}</h2>
-      <p className="description">{weatherData.weather[0].description}</p>
-      <p className="temp">
-        🌡️ {weatherData.main.temp} {unit === "metric" ? "°C" : "°F"}
-      </p>
-      <p>💧 Humedad: {weatherData.main.humidity}%</p>
-      <p>
-        💨 Viento: {weatherData.wind.speed} {unit === "metric" ? "m/s" : "mph"}
-      </p>
+    <div className="card weather-current">
+      <div className="current-temp">{Math.round(weatherData.main.temp)}{tempSymbol}</div>
+      <div className="current-info">
+        <div>
+          <span className="current-city">{weatherData.name}</span>
+          <span className="current-time">{new Date(weatherData.dt * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+        </div>
+        <div className="current-weather">
+          <img
+            src={`https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`}
+            alt={weatherData.weather[0].description}
+          />
+          <span>{weatherData.weather[0].main}</span>
+        </div>
+      </div>
+      <div className="current-details">
+        <span>Feel like: {Math.round(weatherData.main.feels_like)}{tempSymbol}</span>
+        <span>Wind: {weatherData.wind.speed} {windUnit}</span>
+      </div>
+      <div className="current-minmax">
+        <span>{Math.round(weatherData.main.temp_min)} to {Math.round(weatherData.main.temp_max)}{tempSymbol}</span>
+      </div>
     </div>
   );
-}
+};
 
-export default CurrentWeather;
+export default WeatherCurrent;
